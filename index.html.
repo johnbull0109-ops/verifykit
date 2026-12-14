@@ -5,14 +5,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VerifyKit</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;color:#172033}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#172033;font-family:Arial,sans-serif}
 header{background:#111c32;color:white;padding:22px}
-main{max-width:750px;margin:35px auto;padding:20px}
-.card{background:white;padding:25px;border-radius:16px;margin:18px 0}
-h1{font-size:30px}
-button{background:#315efb;color:white;border:0;padding:13px 20px;border-radius:9px}
-input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+main{max-width:750px;margin:30px auto;padding:18px}
+.card{background:white;padding:22px;border-radius:14px;margin:18px 0}
+input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #ddd;border-radius:8px}
+button{background:#315efb;color:white;border:0;padding:12px 18px;border-radius:8px;margin:5px;cursor:pointer}
+.secondary{background:#475467}
+.hidden{display:none}
+#message{padding:12px;background:#eef2ff;border-radius:8px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -21,34 +25,126 @@ input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border
 <p>Creator Verification Support</p>
 </header>
 <main>
-<h1>Get your page verification-ready.</h1>
-<p>Organize your information and prepare legitimate supporting documents.</p>
+<section id="auth" class="card">
+<h2>Welcome to VerifyKit</h2>
+<p>Create an account or sign in.</p>
+<label>Email address</label>
+<input id="email" type="email" placeholder="Your email" autocomplete="email">
+<label>Password</label>
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<button onclick="register()">Create account</button>
+<button onclick="login()">Sign in</button>
+<p id="message" aria-live="polite"></p>
+</section>
+
+<section id="dashboard" class="hidden">
 <div class="card">
-<h2>Page Information</h2>
+<h2>Your dashboard</h2>
+<p id="welcome"></p>
+<button class="secondary" onclick="logout()">Sign out</button>
+</div>
+
+<div class="card">
+<h2>Page operator statement</h2>
+<p>Create a truthful statement about who operates your page. This is not an official ID or proof of platform verification.</p>
 <label>Page name</label>
-<input id="page" placeholder="Enter your page name">
+<input id="page" placeholder="Page name">
 <label>Platform</label>
 <input id="platform" placeholder="Instagram, TikTok, Facebook or X">
 <label>Page type</label>
 <input id="type" placeholder="Fan page, creator or business">
-<button onclick="generate()">Create statement</button>
+<button onclick="generate()">Generate statement</button>
+<p id="result"></p>
 </div>
-<div class="card">
-<h2>Your statement</h2>
-<div id="result">Your generated statement will appear here.</div>
-</div>
+</section>
 </main>
+
 <script>
-function generate(){
-const page=document.getElementById('page').value.trim();
-const platform=document.getElementById('platform').value.trim();
-const type=document.getElementById('type').value.trim();
-if(!page||!platform||!type){alert('Complete all fields first.');return;}
-document.getElementById('result').innerText=
-'Page: '+page+
-'\nPlatform: '+platform+
-'\nType: '+type+
-'\n\nThis page is operated independently. This statement does not establish official identity, endorsement or platform verification.';
+const SUPABASE_URL = "YOUR_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const auth = document.getElementById("auth");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+async function register() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || password.length < 8) {
+    showMessage("Enter an email and a password of at least 8 characters.");
+    return;
+  }
+
+  const {data,error} = await client.auth.signUp({
+    email,password
+  });
+
+  if(error) {
+    showMessage(error.message);
+    return;
+  }
+
+  showMessage(data.session
+    ? "Account created successfully."
+    : "Account created. Check your email to confirm your account.");
+}
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const {error} = await client.auth.signInWithPassword({
+    email,password
+  });
+
+  if(error) showMessage(error.message);
+}
+
+async function logout() {
+  const {error} = await client.auth.signOut();
+  if(error) alert(error.message);
+}
+
+function showDashboard(user) {
+  auth.classList.toggle("hidden",!!user);
+  dashboard.classList.toggle("hidden",!user);
+
+  if(user) {
+    document.getElementById("welcome").textContent =
+      "Signed in as " + user.email;
+  }
+}
+
+client.auth.onAuthStateChange((event,session) => {
+  showDashboard(session?.user || null);
+});
+
+async function generate() {
+  const page = document.getElementById("page").value.trim();
+  const platform = document.getElementById("platform").value.trim();
+  const type = document.getElementById("type").value.trim();
+
+  if(!page || !platform || !type) {
+    alert("Complete all fields.");
+    return;
+  }
+
+  document.getElementById("result").textContent =
+    "Page: " + page +
+    "\nPlatform: " + platform +
+    "\nPage type: " + type +
+    "\n\nThis page is independently operated. It does not claim official endorsement, identity or verification.";
+
 }
 </script>
 </body>

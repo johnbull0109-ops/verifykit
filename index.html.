@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VerifyKit</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6fb;margin:0;color:#172033}
+header{background:#111c32;color:white;padding:22px}
+main{max-width:750px;margin:35px auto;padding:20px}
+.card{background:white;padding:25px;border-radius:16px;margin:18px 0}
+h1{font-size:30px}
+button{background:#315efb;color:white;border:0;padding:13px 20px;border-radius:9px}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<header>
+<h2>VerifyKit</h2>
+<p>Creator Verification Support</p>
+</header>
+<main>
+<h1>Get your page verification-ready.</h1>
+<p>Organize your information and prepare legitimate supporting documents.</p>
+<div class="card">
+<h2>Page Information</h2>
+<label>Page name</label>
+<input id="page" placeholder="Enter your page name">
+<label>Platform</label>
+<input id="platform" placeholder="Instagram, TikTok, Facebook or X">
+<label>Page type</label>
+<input id="type" placeholder="Fan page, creator or business">
+<button onclick="generate()">Create statement</button>
+</div>
+<div class="card">
+<h2>Your statement</h2>
+<div id="result">Your generated statement will appear here.</div>
+</div>
+</main>
+<script>
+function generate(){
+const page=document.getElementById('page').value.trim();
+const platform=document.getElementById('platform').value.trim();
+const type=document.getElementById('type').value.trim();
+if(!page||!platform||!type){alert('Complete all fields first.');return;}
+document.getElementById('result').innerText=
+'Page: '+page+
+'\nPlatform: '+platform+
+'\nType: '+type+
+'\n\nThis page is operated independently. This statement does not establish official identity, endorsement or platform verification.';
+}
+</script>
+</body>
+</html>
